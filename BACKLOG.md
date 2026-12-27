@@ -4,23 +4,29 @@ Prefix: MAPS · Next ID: 5 · Schema: v1
 
 ## [MAPS-1] Declare the dependencies
 
-- **Status:** idea
+- **Status:** done
 - **Priority:** unknown
 - **Size:** quick
 - **Depends on:** none
 - **Tags:** config
+- **Commits:** 87c6cfb
 
 No `requirements.txt` or equivalent. The code imports `cartopy`, `geopy`,
 `numpy`, `matplotlib` and `shapely` (plus the standard library). Found by
 `project-init` (META-1), 2026-10-18.
 
+### Notes
+- 2026-12-27: added `requirements.txt`. cartopy is capped below 0.27 because
+  `cartopy_patch.py` overrides its internals; both 0.25.0 and 0.26.0 work.
+
 ## [MAPS-2] Add a `## Getting started` section to the README
 
-- **Status:** idea
+- **Status:** done
 - **Priority:** unknown
 - **Size:** quick
 - **Depends on:** none
 - **Tags:** docs
+- **Commits:** 87c6cfb
 
 The README describes the idea but not how to install or run `map.py`. It
 needs setup, run, and what is not in the repo, for a reader coming to it cold.
@@ -34,7 +40,8 @@ Run META-6's `repo-docs` skill once it exists. Found by `project-init`
 - **Size:** quick
 - **Depends on:** MAPS-4
 - **Tags:** rendering
-- **Blocked by:** cartopy accepting and releasing the fix
+- **Commits:** 8de4ebe
+- **Blocked by:** cartopy merging and releasing a fix (SciTools/cartopy#2658)
 
 When a land polygon crosses the projection's cut line (the antipodal great
 circle), cartopy's `CRS._rings_to_multi_polygon()` returns its complement, so
@@ -49,9 +56,22 @@ geometry larger than half the boundary with its complement, and
 a fixed cartopy is released, pin to it and drop the patch, or commit the
 patch with `map.py` until then.
 
+### Notes
+- 2026-12-27: committed the patch with `map.py` (8de4ebe). cartopy 0.26.0 still
+  has the bug: at `--border` 0.10 and 0.15 the ocean draws as land without the
+  patch. At the default 0.20 cartopy uses 110m data and the patch changes
+  nothing.
+- 2026-12-27: greglucas's SciTools/cartopy#2658 fixes the cause (how lines are
+  attached to the boundary). Built at ced0ea8a, it draws `map.py` at 0.10
+  correctly without the patch. It is open, with conflicts and a reported
+  regression in the 10m ocean under Mercator. Wait for it, not for #2651.
+- 2026-12-27: the patch's "over half the domain is inverted" test is wrong in
+  general: the 110m ocean covers 56% of this projection. `map.py` avoids that
+  by not drawing `OCEAN`.
+
 ## [MAPS-4] Respond to the review on cartopy PR #2651
 
-- **Status:** idea
+- **Status:** done
 - **Priority:** unknown
 - **Size:** session
 - **Depends on:** none
@@ -84,5 +104,12 @@ lockfile or docs; delete the venv once the PR is merged or closed.
 since; a rebase may be expected when pushing the response. Jack's call.
 
 ### Acceptance criteria
-- [ ] The review comment has a reply, with the fix changed if it needs to be
-- [ ] cartopy's tests pass on the updated branch
+- [x] The review comment has a reply conceding the heuristic is wrong
+- [x] #2651 is closed in favor of SciTools/cartopy#2658
+
+### Notes
+- 2026-12-27: Jack agreed to concede the point and close #2651 rather than
+  rework it, since #2658 fixes the cause (see MAPS-3). This replaces the
+  earlier criteria (change the fix if needed; cartopy's tests pass), and makes
+  the environment and rebase above unnecessary.
+- 2026-12-27: replied to the review and closed #2651.
