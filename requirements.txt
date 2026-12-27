@@ -1,0 +1,7 @@
+# cartopy_patch.py overrides cartopy internals, so check the patch still works
+# (or is no longer needed, see MAPS-3) before raising the cartopy limit.
+cartopy>=0.25,<0.27
+geopy
+matplotlib
+numpy
+shapely>=2.0
