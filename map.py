@@ -1,5 +1,7 @@
 import argparse
 
+import cartopy_patch  # fix for antimeridian extent bug in cartopy
+
 import matplotlib.pyplot as plt
 
 import cartopy.crs as ccrs
@@ -110,14 +112,12 @@ if __name__ == "__main__":
         description="Generate a map from a long strip between two points.",
     )
 
-    # shrinking this (and zooming in) too much will cause
-    # the ocean not to display and the code to slow down
     parser.add_argument(
         "-b",
         "--border",
         default=0.20,
         type=float,
-        help="border around great circle, as a fraction of the distance between points.",
+        help="The border around great circle, as a fraction of the distance between points. Default 0.20",
     )
     args = parser.parse_args()
 
@@ -141,7 +141,7 @@ if __name__ == "__main__":
     fig = plt.figure(figsize=(20, 5))  # Adjust the figure size as needed
     ax = fig.add_subplot(1, 1, 1, projection=projection)
 
-    #ax.add_feature(cfeature.OCEAN)
+    ax.set_facecolor(cfeature.COLORS['water'])
     ax.add_feature(cfeature.LAND)
     ax.add_feature(cfeature.COASTLINE)
     ax.add_feature(cfeature.BORDERS, linestyle=":")
@@ -164,9 +164,6 @@ if __name__ == "__main__":
         s=100,
         transform=ccrs.Geodetic(),
     )
-
-    ax.set_global()
-
 
     left = calculate_position_on_great_circle(seattle, tokyo, -args.border)
     right = calculate_position_on_great_circle(seattle, tokyo, 1 + args.border)
